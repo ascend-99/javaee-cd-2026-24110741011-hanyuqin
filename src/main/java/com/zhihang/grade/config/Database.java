@@ -2,6 +2,7 @@ package com.zhihang.grade.config;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -71,11 +72,28 @@ public final class Database {
                     statement.execute(ddl);
                 }
             }
+            try (Connection connection = getConnection()) {
+                ensureColumn(connection, "grades", "locked",
+                        "ALTER TABLE grades ADD COLUMN locked TINYINT(1) NOT NULL DEFAULT 0");
+            }
             initialized = true;
         } catch (ClassNotFoundException ex) {
             throw new IllegalStateException("未找到 MySQL8 驱动", ex);
         } catch (SQLException ex) {
             throw new IllegalStateException("MySQL 初始化失败：" + ex.getMessage(), ex);
+        }
+    }
+
+    private static void ensureColumn(Connection connection, String table, String column, String ddl)
+            throws SQLException {
+        try (ResultSet columns = connection.getMetaData().getColumns(
+                connection.getCatalog(), null, table, column)) {
+            if (columns.next()) {
+                return;
+            }
+        }
+        try (Statement statement = connection.createStatement()) {
+            statement.execute(ddl);
         }
     }
 
@@ -147,6 +165,7 @@ public final class Database {
                 + " recorded_by VARCHAR(50),"
                 + " recorded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,"
                 + " updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+                + " locked TINYINT(1) NOT NULL DEFAULT 0,"
                 + " KEY idx_grades_student (student_id),"
                 + " KEY idx_grades_course (course_id),"
                 + " KEY idx_grades_exam (exam_name),"

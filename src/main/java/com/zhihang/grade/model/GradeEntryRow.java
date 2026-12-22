@@ -11,6 +11,7 @@ public class GradeEntryRow {
     private Double score;
     private Long gradeId;
     private Timestamp updatedAt;
+    private boolean locked;
 
     public long getStudentId() {
         return studentId;
@@ -66,6 +67,14 @@ public class GradeEntryRow {
 
     public void setUpdatedAt(Timestamp updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public boolean isLocked() {
+        return locked;
+    }
+
+    public void setLocked(boolean locked) {
+        this.locked = locked;
     }
 
     public String getInitial() {

@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
@@ -124,6 +124,7 @@
                         <div class="entry-legend">
                             <span><i class="recorded"></i> 已录入</span>
                             <span><i></i> 待录入</span>
+                            <span style="color:#b45309;">复核锁定后不可改</span>
                             <span style="color:#818cf8;">Enter 跳到下一位</span>
                         </div>
                     </div>
@@ -159,15 +160,24 @@
                                     <td class="hide-mobile mono">${row.studentNo}</td>
                                     <td class="hide-tablet">
                                         <c:choose>
+                                            <c:when test="${row.locked}"><span class="badge badge-warning">已复核锁定</span></c:when>
                                             <c:when test="${row.recorded}"><span class="badge badge-success">已录入</span></c:when>
                                             <c:otherwise><span class="badge badge-muted">待录入</span></c:otherwise>
                                         </c:choose>
                                     </td>
                                     <td>
-                                        <input class="entry-score-input" type="number" inputmode="decimal"
-                                               name="score_${row.studentId}" value="${scoreText}"
-                                               min="0" max="100" step="0.1" placeholder="—"
-                                               aria-label="${fn:escapeXml(row.studentName)}的成绩">
+                                        <c:choose>
+                                            <c:when test="${row.locked}">
+                                                <input class="entry-score-input" type="number" value="${scoreText}"
+                                                       disabled aria-label="${fn:escapeXml(row.studentName)}的成绩（已锁定）">
+                                            </c:when>
+                                            <c:otherwise>
+                                                <input class="entry-score-input" type="number" inputmode="decimal"
+                                                       name="score_${row.studentId}" value="${scoreText}"
+                                                       min="0" max="100" step="0.1" placeholder="—"
+                                                       aria-label="${fn:escapeXml(row.studentName)}的成绩">
+                                            </c:otherwise>
+                                        </c:choose>
                                     </td>
                                     <td class="hide-mobile cell-muted">
                                         <c:choose>

@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
@@ -61,6 +61,8 @@
                         <option value="CREATE" ${actionType == 'CREATE' ? 'selected' : ''}>录入</option>
                         <option value="UPDATE" ${actionType == 'UPDATE' ? 'selected' : ''}>修改</option>
                         <option value="DELETE" ${actionType == 'DELETE' ? 'selected' : ''}>删除</option>
+                        <option value="LOCK" ${actionType == 'LOCK' ? 'selected' : ''}>复核锁定</option>
+                        <option value="UNLOCK" ${actionType == 'UNLOCK' ? 'selected' : ''}>解锁</option>
                     </select>
                 </div>
                 <div class="filter-actions">

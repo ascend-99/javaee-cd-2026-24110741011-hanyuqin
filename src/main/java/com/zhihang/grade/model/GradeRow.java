@@ -20,6 +20,7 @@ public class GradeRow {
     private double score;
     private String recordedBy;
     private Timestamp updatedAt;
+    private boolean locked;
 
     public long getId() {
         return id;
@@ -139,6 +140,18 @@ public class GradeRow {
 
     public void setUpdatedAt(Timestamp updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public boolean isLocked() {
+        return locked;
+    }
+
+    public void setLocked(boolean locked) {
+        this.locked = locked;
+    }
+
+    public String getLockLabel() {
+        return locked ? "已复核" : "可修改";
     }
 
     public String getLevel() {

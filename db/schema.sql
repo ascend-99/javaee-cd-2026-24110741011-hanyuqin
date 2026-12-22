@@ -1,4 +1,4 @@
--- 知衡 · 班级学生成绩管理系统
+-- 知衡 · 班级学业质量管理系统
 -- JavaEE8 + MySQL8 数据库初始化脚本
 -- 说明：应用首次启动也会自动创建数据库和数据表，本脚本用于手工复现和实验报告留档。
 
@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS grades (
     recorded_by VARCHAR(50),
     recorded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    locked TINYINT(1) NOT NULL DEFAULT 0,
     KEY idx_grades_student (student_id),
     KEY idx_grades_course (course_id),
     KEY idx_grades_exam (exam_name),

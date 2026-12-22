@@ -143,12 +143,16 @@ public class GradeLog {
     public String getActionLabel() {
         if ("CREATE".equals(actionType)) return "录入";
         if ("DELETE".equals(actionType)) return "删除";
+        if ("LOCK".equals(actionType)) return "复核锁定";
+        if ("UNLOCK".equals(actionType)) return "解锁";
         return "修改";
     }
 
     public String getActionTone() {
         if ("CREATE".equals(actionType)) return "success";
         if ("DELETE".equals(actionType)) return "danger";
+        if ("LOCK".equals(actionType)) return "warning";
+        if ("UNLOCK".equals(actionType)) return "success";
         return "warning";
     }
 

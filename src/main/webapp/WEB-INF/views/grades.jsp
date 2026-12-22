@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
@@ -145,7 +145,12 @@
                                         <c:out value="${row.courseName}"/>
                                     </span>
                                 </td>
-                                <td class="hide-mobile"><span class="badge badge-muted no-dot">${fn:escapeXml(row.examName)}</span></td>
+                                <td class="hide-mobile">
+                                    <span class="badge badge-muted no-dot">${fn:escapeXml(row.examName)}</span>
+                                    <c:if test="${row.locked}">
+                                        <span class="badge badge-warning no-dot">已复核</span>
+                                    </c:if>
+                                </td>
                                 <td><span class="score-chip score-${row.levelTone}"><fmt:formatNumber value="${row.score}" pattern="0.0"/></span></td>
                                 <td><span class="level-text level-${row.levelTone}">${row.level}</span></td>
                                 <td class="hide-mobile cell-muted">
@@ -154,15 +159,17 @@
                                 </td>
                                 <td>
                                     <div class="row-actions">
-                                        <button type="button" class="row-action" title="修改成绩"
-                                                data-grade-edit
-                                                data-id="${row.id}"
-                                                data-score="${row.score}"
-                                                data-student="${fn:escapeXml(row.studentName)}"
-                                                data-course="${fn:escapeXml(row.courseName)}"
-                                                data-exam="${fn:escapeXml(row.examName)}">
-                                            <svg class="icon"><use href="#i-pencil"></use></svg>
-                                        </button>
+                                        <c:if test="${!row.locked}">
+                                            <button type="button" class="row-action" title="修改成绩"
+                                                    data-grade-edit
+                                                    data-id="${row.id}"
+                                                    data-score="${row.score}"
+                                                    data-student="${fn:escapeXml(row.studentName)}"
+                                                    data-course="${fn:escapeXml(row.courseName)}"
+                                                    data-exam="${fn:escapeXml(row.examName)}">
+                                                <svg class="icon"><use href="#i-pencil"></use></svg>
+                                            </button>
+                                        </c:if>
                                         <c:url var="historyUrl" value="/grade-history">
                                             <c:param name="studentId" value="${row.studentId}"/>
                                             <c:param name="courseId" value="${row.courseId}"/>
@@ -170,14 +177,26 @@
                                         <a class="row-action" href="${historyUrl}" title="查看该学生这门课的修改记录">
                                             <svg class="icon"><use href="#i-clock"></use></svg>
                                         </a>
+                                        <c:if test="${!row.locked}">
+                                            <form method="post" action="${ctx}/grades" style="display:inline;"
+                                                  data-confirm="确定删除「${fn:escapeXml(row.studentName)} · ${fn:escapeXml(row.courseName)} · ${fn:escapeXml(row.examName)}」的成绩吗？"
+                                                  data-confirm-title="删除这条成绩？">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="id" value="${row.id}">
+                                                <input type="hidden" name="returnTo" value="${fn:escapeXml(returnTo)}">
+                                                <button type="submit" class="row-action danger" title="删除成绩">
+                                                    <svg class="icon"><use href="#i-trash"></use></svg>
+                                                </button>
+                                            </form>
+                                        </c:if>
                                         <form method="post" action="${ctx}/grades" style="display:inline;"
-                                              data-confirm="确定删除「${fn:escapeXml(row.studentName)} · ${fn:escapeXml(row.courseName)} · ${fn:escapeXml(row.examName)}」的成绩吗？"
-                                              data-confirm-title="删除这条成绩？">
-                                            <input type="hidden" name="action" value="delete">
+                                              data-confirm="${row.locked ? '确定解锁这条成绩？解锁后可继续修改。' : '确定将这条成绩锁定为复核状态？锁定后不能修改或删除。'}"
+                                              data-confirm-title="${row.locked ? '解锁成绩？' : '锁定成绩？'}">
+                                            <input type="hidden" name="action" value="${row.locked ? 'unlock' : 'lock'}">
                                             <input type="hidden" name="id" value="${row.id}">
                                             <input type="hidden" name="returnTo" value="${fn:escapeXml(returnTo)}">
-                                            <button type="submit" class="row-action danger" title="删除成绩">
-                                                <svg class="icon"><use href="#i-trash"></use></svg>
+                                            <button type="submit" class="row-action" title="${row.locked ? '解锁/退回修改' : '复核锁定'}">
+                                                <svg class="icon"><use href="#i-lock"></use></svg>
                                             </button>
                                         </form>
                                     </div>

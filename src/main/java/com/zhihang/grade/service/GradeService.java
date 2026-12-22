@@ -113,6 +113,9 @@ public class GradeService {
             if (raw == null || raw.isBlank()) {
                 continue;
             }
+            if (row.isLocked()) {
+                return ServiceResult.fail("「" + row.getStudentName() + "」的成绩已复核锁定，请先解锁");
+            }
             double score;
             try {
                 score = Double.parseDouble(raw.trim());
@@ -181,6 +184,9 @@ public class GradeService {
         if (existing == null) {
             return ServiceResult.fail("成绩记录不存在或已被删除");
         }
+        if (existing.isLocked()) {
+            return ServiceResult.fail("该成绩已复核锁定，请先解锁后再修改");
+        }
         if (rawScore == null || rawScore.isBlank()) {
             return ServiceResult.fail("请输入 0-100 之间的成绩");
         }
@@ -227,6 +233,9 @@ public class GradeService {
         if (existing == null) {
             return ServiceResult.fail("成绩记录不存在或已被删除");
         }
+        if (existing.isLocked()) {
+            return ServiceResult.fail("该成绩已复核锁定，请先解锁后再删除");
+        }
         try (Connection connection = Database.getConnection()) {
             connection.setAutoCommit(false);
             try {
@@ -247,6 +256,44 @@ public class GradeService {
         }
         return ServiceResult.ok("已删除「" + existing.getStudentName() + " · "
                 + existing.getCourseName() + "」的成绩");
+    }
+
+    public ServiceResult<Void> lock(long id, String teacher) {
+        return setLocked(id, true, teacher);
+    }
+
+    public ServiceResult<Void> unlock(long id, String teacher) {
+        return setLocked(id, false, teacher);
+    }
+
+    private ServiceResult<Void> setLocked(long id, boolean locked, String teacher) {
+        GradeRow existing = gradeDao.findById(id);
+        if (existing == null) {
+            return ServiceResult.fail("成绩记录不存在或已被删除");
+        }
+        if (existing.isLocked() == locked) {
+            return ServiceResult.ok(locked ? "该成绩已经是复核锁定状态" : "该成绩已经是可修改状态");
+        }
+        try (Connection connection = Database.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                gradeDao.setLocked(connection, id, locked);
+                gradeLogDao.record(connection, id, existing.getStudentId(), existing.getStudentNo(),
+                        existing.getStudentName(), existing.getCourseId(), existing.getCourseName(),
+                        existing.getExamName(), existing.getScore(), existing.getScore(),
+                        locked ? "LOCK" : "UNLOCK", teacher,
+                        locked ? "复核锁定" : "解锁后修改");
+                connection.commit();
+            } catch (SQLException ex) {
+                connection.rollback();
+                throw ex;
+            } finally {
+                connection.setAutoCommit(true);
+            }
+        } catch (SQLException ex) {
+            throw new DaoException((locked ? "锁定" : "解锁") + "成绩失败", ex);
+        }
+        return ServiceResult.ok(locked ? "成绩已复核锁定" : "成绩已解锁，可继续修改");
     }
 
     private String trimReason(String reason) {

@@ -76,6 +76,22 @@ public class GradeServlet extends BaseServlet {
             } else {
                 Web.flashError(request, result.getMessage());
             }
+        } else if ("lock".equals(action)) {
+            ServiceResult<Void> result = gradeService.lock(Web.longParam(request, "id", 0),
+                    currentUser(request).getDisplayName());
+            if (result.isSuccess()) {
+                Web.flashSuccess(request, result.getMessage());
+            } else {
+                Web.flashError(request, result.getMessage());
+            }
+        } else if ("unlock".equals(action)) {
+            ServiceResult<Void> result = gradeService.unlock(Web.longParam(request, "id", 0),
+                    currentUser(request).getDisplayName());
+            if (result.isSuccess()) {
+                Web.flashSuccess(request, result.getMessage());
+            } else {
+                Web.flashError(request, result.getMessage());
+            }
         } else {
             Web.flashError(request, "无法识别的操作");
         }

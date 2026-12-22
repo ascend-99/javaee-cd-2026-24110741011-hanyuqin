@@ -22,7 +22,7 @@ public class GradeDao {
     private static final String SELECT_BASE = "SELECT g.id, g.student_id, s.student_no, s.name AS student_name, s.class_id,\n"
             + "       c.name AS class_name, g.course_id, co.name AS course_name, co.code AS course_code,\n"
             + "       co.color AS course_color, g.exam_name, g.exam_date, g.score,\n"
-            + "       g.recorded_by, g.updated_at\n"
+            + "       g.recorded_by, g.updated_at, g.locked\n"
             + "FROM grades g\n"
             + "JOIN students s ON s.id = g.student_id\n"
             + "JOIN classes c ON c.id = s.class_id\n"
@@ -101,7 +101,7 @@ public class GradeDao {
 
     public List<GradeEntryRow> findEntryRows(long classId, long courseId, String examName) {
         String sql = "SELECT s.id AS student_id, s.student_no, s.name AS student_name, s.gender,\n"
-            + "       g.id AS grade_id, g.score, g.updated_at\n"
+            + "       g.id AS grade_id, g.score, g.updated_at, g.locked\n"
             + "FROM students s\n"
             + "LEFT JOIN grades g ON g.student_id = s.id AND g.course_id = ? AND g.exam_name = ?\n"
             + "WHERE s.class_id = ?\n"
@@ -124,6 +124,7 @@ public class GradeDao {
                     Object score = rs.getObject("score");
                     row.setScore(score == null ? null : ((Number) score).doubleValue());
                     row.setUpdatedAt(rs.getTimestamp("updated_at"));
+                    row.setLocked(rs.getBoolean("locked"));
                     rows.add(row);
                 }
             }
@@ -205,6 +206,15 @@ public class GradeDao {
             setDate(ps, 4, examDate);
             ps.setDouble(5, score);
             ps.setString(6, recordedBy);
+            ps.executeUpdate();
+        }
+    }
+
+    public void setLocked(Connection connection, long id, boolean locked) throws SQLException {
+        String sql = "UPDATE grades SET locked = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setBoolean(1, locked);
+            ps.setLong(2, id);
             ps.executeUpdate();
         }
     }
@@ -368,6 +378,7 @@ public class GradeDao {
         row.setRecordedBy(rs.getString("recorded_by"));
         Timestamp updatedAt = rs.getTimestamp("updated_at");
         row.setUpdatedAt(updatedAt);
+        row.setLocked(rs.getBoolean("locked"));
         return row;
     }
 
