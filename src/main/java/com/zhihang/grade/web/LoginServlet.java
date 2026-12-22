@@ -2,6 +2,7 @@ package com.zhihang.grade.web;
 
 import com.zhihang.grade.model.SessionUser;
 import com.zhihang.grade.service.AuthService;
+import com.zhihang.grade.util.LoginAttemptService;
 import com.zhihang.grade.util.Web;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
@@ -35,9 +36,20 @@ public class LoginServlet extends BaseServlet {
         request.setCharacterEncoding("UTF-8");
         String username = Web.param(request, "username");
         String password = request.getParameter("password");
+        String throttleKey = request.getRemoteAddr() + "|"
+                + (username == null ? "" : username.trim().toLowerCase());
+        if (LoginAttemptService.isBlocked(throttleKey)) {
+            response.setStatus(429);
+            request.setAttribute("error", "登录失败次数过多，请 5 分钟后再试");
+            request.setAttribute("username", username);
+            request.setAttribute("pageTitle", "登录");
+            forward(request, response, "login.jsp");
+            return;
+        }
 
         SessionUser user = authService.login(username, password);
         if (user == null) {
+            LoginAttemptService.recordFailure(throttleKey);
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             request.setAttribute("error", "账号或密码不正确，请检查后重试");
             request.setAttribute("username", username);
@@ -45,6 +57,7 @@ public class LoginServlet extends BaseServlet {
             forward(request, response, "login.jsp");
             return;
         }
+        LoginAttemptService.reset(throttleKey);
 
         HttpSession oldSession = request.getSession(false);
         String redirectTarget = null;
