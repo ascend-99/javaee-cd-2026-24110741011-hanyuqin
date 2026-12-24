@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="pageTitle" value="登录"/>
@@ -16,7 +16,7 @@
         </div>
 
         <div class="login-copy">
-            <span class="eyebrow" style="color:#8fa0b9;">CLASS GRADE STUDIO</span>
+            <span class="eyebrow" style="color:#8fa0b9;">CLASS ACADEMIC QUALITY</span>
             <h1>让每一次进步，<br><em>都有迹可循。</em></h1>
             <p>为班级打造的轻盈成绩管理空间。录入、查询、统计，一条清晰的教学线索，让数据真正服务于每一次成长。</p>
         </div>
